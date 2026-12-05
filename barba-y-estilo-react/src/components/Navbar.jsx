@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { obtenerSesion, cerrarSesion, obtenerCuentasGuardadas, cambiarACuenta, olvidarCuenta } from '../data/usuarios'
-import { RUTA_POR_ROL } from '../data/roles'
+import { obtenerSesion, cerrarSesion } from '../data/usuarios'
 import logo from '../assets/logo.png'
 
 function Navbar() {
@@ -13,8 +12,8 @@ function Navbar() {
   const sesion = obtenerSesion()
   const esBarbero = sesion?.rol === 'barbero'
   const esPropietario = sesion?.rol === 'propietario'
+  const esCliente = sesion?.rol === 'cliente'
   const esHome = location.pathname === '/'
-  const cuentasGuardadas = obtenerCuentasGuardadas()
 
   const [tema, setTema] = useState(() => localStorage.getItem('temaBarberia') || 'dark')
 
@@ -32,35 +31,32 @@ function Navbar() {
     navigate('/login')
   }
 
-  function manejarCambiarCuenta(correo) {
-    const usuario = cambiarACuenta(correo)
-    if (usuario) navigate(RUTA_POR_ROL[usuario.rol])
-  }
-
-  function manejarOlvidarCuenta(e, correo) {
-    e.stopPropagation()
-    olvidarCuenta(correo)
-    navigate(0)
-  }
-
   // En Inicio el navbar flota sobre la foto y siempre es oscuro/traslúcido,
   // sin importar el tema — en el resto de páginas depende del modo claro/oscuro.
   const claseNavbarOscuro = esHome || tema === 'dark'
+
+  const ROL_LEGIBLE = { cliente: 'Cliente', barbero: 'Barbero', propietario: 'Propietario' }
 
   return (
     <nav
       className={`navbar navbar-expand-lg ${claseNavbarOscuro ? 'navbar-dark' : 'navbar-light'} ${esHome ? 'w-100 position-absolute top-0 start-0' : ''}`}
       style={{
-        backgroundColor: esHome ? 'rgba(0, 0, 0, 0.35)' : (tema === 'dark' ? '#0a0a0a' : '#ffffff'),
+        backgroundColor: esHome ? 'rgba(11, 12, 12, 0.55)' : 'var(--bs-dark)',
         backdropFilter: esHome ? 'blur(4px)' : undefined,
         zIndex: esHome ? 10 : undefined,
-        borderBottom: !esHome && tema === 'light' ? '1px solid #ddd6c7' : undefined
+        borderBottom: !esHome ? '1px solid var(--bs-border-color)' : undefined
       }}
     >
       <div className="container">
         <Link className="navbar-brand" to="/">
           <img src={logo} alt="Barba y Estilo" height="40" />
         </Link>
+
+        {sesion && (
+          <span className="small text-danger me-3 d-none d-md-inline-block">
+            <span className="text-danger" aria-hidden="true">●</span> {ROL_LEGIBLE[sesion.rol]}
+          </span>
+        )}
 
         <button
           type="button"
@@ -71,6 +67,19 @@ function Navbar() {
         >
           {tema === 'dark' ? '☀️' : '🌙'}
         </button>
+
+        {sesion && (
+          <button
+            type="button"
+            className="btn btn-sm rounded-circle border me-2"
+            style={{ width: '36px', height: '36px' }}
+            onClick={manejarCerrarSesion}
+            title="Cerrar sesión"
+            aria-label="Cerrar sesión"
+          >
+            🚪
+          </button>
+        )}
 
         <button
           className="navbar-toggler"
@@ -88,26 +97,29 @@ function Navbar() {
                 <li className="nav-item"><Link className="nav-link" to="/barbero">Resumen</Link></li>
                 <li className="nav-item"><Link className="nav-link" to="/barbero/cortes">Cortes</Link></li>
                 <li className="nav-item"><Link className="nav-link" to="/barbero/perfil">Perfil</Link></li>
-                <li className="nav-item">
-                  <button className="nav-link btn btn-link" onClick={manejarCerrarSesion}>Cerrar Sesión</button>
-                </li>
               </>
             )}
 
             {esPropietario && (
               <>
                 <li className="nav-item"><Link className="nav-link" to="/propietario">Resumen General</Link></li>
+                <li className="nav-item"><Link className="nav-link" to="/propietario/agregar-barbero">Agregar Barbero</Link></li>
                 <li className="nav-item"><Link className="nav-link" to="/propietario/reservas">Reservas</Link></li>
                 <li className="nav-item"><Link className="nav-link" to="/propietario/ingresos">Ingresos</Link></li>
-                <li className="nav-item"><Link className="nav-link" to="/propietario/barberos/nuevo">Agregar Barbero</Link></li>
                 <li className="nav-item"><Link className="nav-link" to="/propietario/perfil">Perfil</Link></li>
-                <li className="nav-item">
-                  <button className="nav-link btn btn-link" onClick={manejarCerrarSesion}>Cerrar Sesión</button>
-                </li>
               </>
             )}
 
-            {!esBarbero && !esPropietario && (
+            {esCliente && (
+              <>
+                <li className="nav-item"><Link className="nav-link" to="/servicios">Servicios</Link></li>
+                <li className="nav-item"><Link className="nav-link" to="/mis-reservas">Mis reservas</Link></li>
+                <li className="nav-item"><Link className="nav-link" to="/conocenos">Conócenos</Link></li>
+                <li className="nav-item"><Link className="nav-link" to="/resenas">Reseñas</Link></li>
+              </>
+            )}
+
+            {!sesion && (
               <>
                 <li className="nav-item"><Link className="nav-link" to="/servicios">Servicios</Link></li>
                 <li className="nav-item"><Link className="nav-link" to="/reservar">Reservar Cita</Link></li>
@@ -117,41 +129,6 @@ function Navbar() {
                 <li className="nav-item"><Link className="nav-link" to="/login">Iniciar sesión</Link></li>
                 <li className="nav-item"><Link className="nav-link" to="/register">Registrarse</Link></li>
               </>
-            )}
-
-            {cuentasGuardadas.length > 0 && (
-              <li className="nav-item dropdown">
-                <button
-                  className="nav-link dropdown-toggle btn btn-link"
-                  type="button"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false"
-                >
-                  Cambiar de cuenta
-                </button>
-                <ul className="dropdown-menu dropdown-menu-end">
-                  {cuentasGuardadas.map((c) => (
-                    <li key={c.correo} className="d-flex align-items-center">
-                      <button
-                        className={`dropdown-item ${sesion?.correo === c.correo ? 'active' : ''}`}
-                        onClick={() => manejarCambiarCuenta(c.correo)}
-                      >
-                        {c.nombre} <small className="text-secondary">({c.rol})</small>
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-sm text-danger me-2"
-                        title="Olvidar esta cuenta"
-                        onClick={(e) => manejarOlvidarCuenta(e, c.correo)}
-                      >
-                        ✕
-                      </button>
-                    </li>
-                  ))}
-                  <li><hr className="dropdown-divider" /></li>
-                  <li><Link className="dropdown-item" to="/login">+ Agregar otra cuenta</Link></li>
-                </ul>
-              </li>
             )}
           </ul>
         </div>

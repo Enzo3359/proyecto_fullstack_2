@@ -1,26 +1,42 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { obtenerSesion } from '../../data/usuarios'
-import { obtenerOCrearBarbero, actualizarBarberoPorCorreo } from '../../data/barberos'
+import { obtenerMiPerfil, actualizarMiPerfil } from '../../data/barberos'
 
 function EditarPerfilBarbero() {
   const navigate = useNavigate()
-  const sesion = obtenerSesion()
-  const perfilActual = obtenerOCrearBarbero(sesion)
+  const [perfil, setPerfil] = useState(null)
 
-  const [nombre, setNombre] = useState(perfilActual.nombre)
-  const [telefono, setTelefono] = useState(perfilActual.telefono)
-  const [especialidad, setEspecialidad] = useState(perfilActual.especialidad)
-  const [descripcion, setDescripcion] = useState(perfilActual.descripcion)
+  const [nombre, setNombre] = useState('')
+  const [telefono, setTelefono] = useState('')
+  const [especialidad, setEspecialidad] = useState('')
+  const [descripcion, setDescripcion] = useState('')
+  const [guardando, setGuardando] = useState(false)
 
   const [contrasenaNueva, setContrasenaNueva] = useState('')
   const [contrasenaConfirmar, setContrasenaConfirmar] = useState('')
   const [mensajeSeguridad, setMensajeSeguridad] = useState('')
 
-  function guardarDatos(e) {
+  useEffect(() => {
+    obtenerMiPerfil().then((p) => {
+      setPerfil(p)
+      setNombre(p.nombre)
+      setTelefono(p.telefono || '')
+      setEspecialidad(p.especialidad || '')
+      setDescripcion(p.descripcion || '')
+    })
+  }, [])
+
+  async function guardarDatos(e) {
     e.preventDefault()
-    actualizarBarberoPorCorreo(sesion.correo, { nombre, telefono, especialidad, descripcion })
-    navigate('/barbero/perfil')
+    setGuardando(true)
+    try {
+      await actualizarMiPerfil({ nombre, telefono, especialidad, descripcion })
+      navigate('/barbero/perfil')
+    } catch (error) {
+      alert(error.message)
+    } finally {
+      setGuardando(false)
+    }
   }
 
   function cambiarContrasena(e) {
@@ -34,6 +50,10 @@ function EditarPerfilBarbero() {
     setMensajeSeguridad('Contraseña actualizada.')
     setContrasenaNueva('')
     setContrasenaConfirmar('')
+  }
+
+  if (!perfil) {
+    return <main className="container py-5"><p className="text-secondary">Cargando perfil...</p></main>
   }
 
   return (
@@ -50,7 +70,7 @@ function EditarPerfilBarbero() {
 
           <div className="mb-3">
             <label htmlFor="correo" className="form-label">Correo Electrónico:</label>
-            <input type="email" className="form-control" id="correo" value={sesion.correo} disabled readOnly />
+            <input type="email" className="form-control" id="correo" value={perfil.correo} disabled readOnly />
             <div className="form-text">El correo no se puede editar: es el que usas para iniciar sesión.</div>
           </div>
 
@@ -69,7 +89,9 @@ function EditarPerfilBarbero() {
             <textarea className="form-control" id="descripcion" rows="3" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
           </div>
 
-          <button type="submit" className="btn btn-danger">Guardar cambios</button>
+          <button type="submit" className="btn btn-danger" disabled={guardando}>
+            {guardando ? 'Guardando...' : 'Guardar cambios'}
+          </button>
         </form>
       </section>
 

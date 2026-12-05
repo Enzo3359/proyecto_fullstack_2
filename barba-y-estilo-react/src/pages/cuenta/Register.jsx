@@ -10,11 +10,13 @@ function Register() {
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [mensaje, setMensaje] = useState('')
+  const [cargando, setCargando] = useState(false)
 
-  function manejarEnvio(e) {
+  async function manejarEnvio(e) {
     e.preventDefault()
+    setCargando(true)
     try {
-      const usuario = registrarUsuario({ nombre, correo, contrasena })
+      const usuario = await registrarUsuario({ nombre, correo, contrasena })
       guardarSesion(usuario)
       setMensaje('')
 
@@ -22,6 +24,8 @@ function Register() {
       navigate(destino)
     } catch (error) {
       setMensaje(error.message)
+    } finally {
+      setCargando(false)
     }
   }
 
@@ -74,7 +78,9 @@ function Register() {
 
         <Link to="/login" className="d-block mb-3">¿ya tienes una cuenta?</Link>
 
-        <button type="submit" className="btn btn-danger w-100">REGISTRARSE</button>
+        <button type="submit" className="btn btn-danger w-100" disabled={cargando}>
+          {cargando ? 'Creando cuenta...' : 'Registrarse'}
+        </button>
       </form>
     </main>
   )

@@ -9,11 +9,13 @@ function Login() {
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [mensaje, setMensaje] = useState('')
+  const [cargando, setCargando] = useState(false)
 
-  function manejarEnvio(e) {
+  async function manejarEnvio(e) {
     e.preventDefault()
+    setCargando(true)
     try {
-      const usuario = iniciarSesion({ correo, contrasena })
+      const usuario = await iniciarSesion({ correo, contrasena })
       guardarSesion(usuario)
       setMensaje('')
 
@@ -21,6 +23,8 @@ function Login() {
       navigate(destino)
     } catch (error) {
       setMensaje(error.message)
+    } finally {
+      setCargando(false)
     }
   }
 
@@ -58,7 +62,9 @@ function Login() {
 
         {mensaje && <p className="text-danger fw-bold">{mensaje}</p>}
 
-        <button type="submit" className="btn btn-danger w-100">Iniciar sesión</button>
+        <button type="submit" className="btn btn-danger w-100" disabled={cargando}>
+          {cargando ? 'Ingresando...' : 'Iniciar sesión'}
+        </button>
       </form>
 
       <div className="mt-3">
