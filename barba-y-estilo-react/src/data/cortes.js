@@ -1,15 +1,25 @@
-import { crear, leerTodos, eliminar } from './db';
+import * as apiReservas from '../api/reservas';
 
-const CLAVE_CORTES = 'cortesBarberia';
-
-export function crearCorte({ cliente, servicio, barbero, barberoCorreo, fecha, importe }) {
-    return crear(CLAVE_CORTES, { cliente, servicio, barbero, barberoCorreo, fecha, importe: Number(importe) });
+// El backend identifica al barbero por su correo autenticado (JWT), no por parámetro.
+function normalizar(corte) {
+    return { ...corte, barbero: corte.barberoNombre };
 }
 
-export function obtenerCortes() {
-    return leerTodos(CLAVE_CORTES);
+export async function crearCorte({ cliente, servicio, barberoNombre, fecha, importe }) {
+    const corte = await apiReservas.crearCorte({ cliente, servicio, barberoNombre, fecha, importe: Number(importe) });
+    return normalizar(corte);
+}
+
+export async function obtenerMisCortes() {
+    const cortes = await apiReservas.listarMisCortes();
+    return cortes.map(normalizar);
+}
+
+export async function obtenerCortes() {
+    const cortes = await apiReservas.listarTodosLosCortes();
+    return cortes.map(normalizar);
 }
 
 export function eliminarCorte(id) {
-    eliminar(CLAVE_CORTES, id);
+    return apiReservas.eliminarCorte(id);
 }
