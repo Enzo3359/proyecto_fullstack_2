@@ -1,19 +1,42 @@
-import { crear, leerTodos, actualizar, eliminar } from './db';
+import * as apiReservas from '../api/reservas';
 
-const CLAVE_RESERVAS = 'reservasBarberia';
+export const HORARIOS = ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
 
-export function crearReserva({ nombre, telefono, servicio, fecha, hora, barbero, barberoCorreo }) {
-    return crear(CLAVE_RESERVAS, { nombre, telefono, servicio, fecha, hora, barbero, barberoCorreo, pagada: false });
+// El backend devuelve servicioNombre/barberoNombre; las pantallas ya existentes
+// leen reserva.servicio / reserva.barbero, así que se traducen acá en un solo lugar.
+function normalizar(reserva) {
+    return {
+        ...reserva,
+        servicio: reserva.servicioNombre,
+        barbero: reserva.barberoNombre
+    };
 }
 
-export function obtenerReservas() {
-    return leerTodos(CLAVE_RESERVAS);
+export async function crearReserva({ nombre, telefono, servicioId, fecha, hora, barberoCorreo, barberoNombre }) {
+    const reserva = await apiReservas.crearReserva({ nombre, telefono, servicioId, fecha, hora, barberoCorreo, barberoNombre });
+    return normalizar(reserva);
 }
 
-export function marcarReservaComoPagada(id, importe) {
-    return actualizar(CLAVE_RESERVAS, id, { pagada: true, importe: Number(importe) });
+export async function obtenerReservasDeCliente() {
+    const reservas = await apiReservas.listarMisReservas();
+    return reservas.map(normalizar);
+}
+
+export async function obtenerAgendaDeBarbero() {
+    const reservas = await apiReservas.listarAgendaBarbero();
+    return reservas.map(normalizar);
+}
+
+export async function obtenerReservas() {
+    const reservas = await apiReservas.listarTodasLasReservas();
+    return reservas.map(normalizar);
+}
+
+export async function marcarReservaComoPagada(id, importe) {
+    const reserva = await apiReservas.marcarReservaComoPagada(id, importe);
+    return normalizar(reserva);
 }
 
 export function eliminarReserva(id) {
-    eliminar(CLAVE_RESERVAS, id);
+    return apiReservas.eliminarReserva(id);
 }
