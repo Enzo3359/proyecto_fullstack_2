@@ -1,4 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+/* Fuente hospedada localmente (no Google Fonts): evita que la página dependa de una
+   conexión externa que puede colgarse o estar bloqueada en la red donde se presente. */
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/anton-latin.woff2') format('woff2');
+}
 
 /* Tema Cobre / Grafito — redefine variables de Bootstrap. Oscuro es el default.
    Paleta extraída del rediseño en Figma ("Cobre sobre grafito"). */
