@@ -30,8 +30,8 @@ function ReservaCita() {
       .finally(() => setCargando(false))
   }, [])
 
-  const [paso, setPaso] = useState(1)
   const [barberoCorreo, setBarberoCorreo] = useState(location.state?.barberoCorreo || '')
+  const [paso, setPaso] = useState(location.state?.barberoCorreo ? 2 : 1)
   const [servicioId, setServicioId] = useState(location.state?.servicioId || '')
   const [mesVisible, setMesVisible] = useState({ anio: hoy.getFullYear(), mes: hoy.getMonth() })
   const [fecha, setFecha] = useState('')
