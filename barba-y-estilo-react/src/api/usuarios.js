@@ -19,6 +19,22 @@ export function iniciarSesion({ correo, contrasena }) {
     })
 }
 
+export function recuperarContrasena({ correo }) {
+    return solicitar(BASE_URL, '/api/v1/autenticacion/recuperar-contrasena', {
+        method: 'POST',
+        body: { correo },
+        autenticado: false
+    })
+}
+
+export function restablecerContrasena({ token, nuevaContrasena }) {
+    return solicitar(BASE_URL, '/api/v1/autenticacion/restablecer-contrasena', {
+        method: 'POST',
+        body: { token, nuevaContrasena },
+        autenticado: false
+    })
+}
+
 export function obtenerMiPerfil() {
     return solicitar(BASE_URL, '/api/v1/usuarios/perfil')
 }

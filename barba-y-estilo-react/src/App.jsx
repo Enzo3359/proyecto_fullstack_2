@@ -7,6 +7,7 @@ import Home from './pages/Home'
 import Login from './pages/cuenta/Login'
 import Register from './pages/cuenta/Register'
 import ForgotPassword from './pages/cuenta/ForgotPassword'
+import ResetPassword from './pages/cuenta/ResetPassword'
 import Catalogo from './pages/cliente/Catalogo'
 import ReservaCita from './pages/cliente/ReservaCita'
 import MisReservas from './pages/cliente/MisReservas'
@@ -38,6 +39,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/restablecer-contrasena" element={<ResetPassword />} />
 
         <Route path="/servicios" element={<Catalogo />} />
         <Route path="/reservar" element={<RequireAuth rolesPermitidos={['cliente']}><ReservaCita /></RequireAuth>} />

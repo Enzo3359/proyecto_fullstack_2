@@ -17,6 +17,14 @@ export async function iniciarSesion({ correo, contrasena }) {
     return normalizarRespuesta(respuesta);
 }
 
+export function recuperarContrasena({ correo }) {
+    return apiUsuarios.recuperarContrasena({ correo });
+}
+
+export function restablecerContrasena({ token, nuevaContrasena }) {
+    return apiUsuarios.restablecerContrasena({ token, nuevaContrasena });
+}
+
 export async function crearCuentaBarbero({ nombre, correo, contrasena }) {
     const respuesta = await apiUsuarios.crearBarbero({ nombre, correo, contrasena });
     return { ...respuesta, rol: respuesta.rol.toLowerCase() };
