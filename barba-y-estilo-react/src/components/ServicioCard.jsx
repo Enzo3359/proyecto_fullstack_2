@@ -15,7 +15,7 @@ function ServicioCard({ servicio }) {
           <h3 className="h5">{servicio.nombre}</h3>
           <p className="flex-grow-1">{servicio.descripcion}</p>
           <p className="fw-bold text-danger">Precio: ${servicio.precio.toLocaleString('es-CL')}</p>
-          <Link to="/reservar" className="btn btn-outline-light mt-auto">Reservar</Link>
+          <Link to="/reservar" state={{ servicioId: servicio.id }} className="btn btn-outline-light mt-auto">Reservar</Link>
         </div>
       </div>
     </Reveal>

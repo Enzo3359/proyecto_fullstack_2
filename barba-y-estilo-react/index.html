@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      Defensa en profundidad: el JWT vive en localStorage (ver src/api/client.js), así que
+      cualquier XSS futura podría robarlo. Esta CSP no reemplaza evitar XSS, pero bloquea los
+      vectores más comunes (scripts inyectados por string, eval) aunque alguno se filtre.
+      style-src necesita 'unsafe-inline' porque Vite inyecta el CSS como <style> en dev.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http://localhost:8091 http://localhost:8092 http://54.157.83.98:8091 http://54.157.83.98:8092 ws://localhost:5173; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
+    />
     <title>Barba y Estilo</title>
   </head>
   <body>

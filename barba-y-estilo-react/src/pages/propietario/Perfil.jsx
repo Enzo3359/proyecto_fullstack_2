@@ -1,15 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { obtenerSesion } from '../../data/usuarios'
-import { obtenerOCrearPropietario, actualizarPropietarioPorCorreo } from '../../data/propietarios'
+import { obtenerMiPerfil } from '../../data/propietarios'
+import CargandoPagina from '../../components/CargandoPagina'
 
 function PerfilPropietario() {
-  const sesion = obtenerSesion()
-  const [perfil, setPerfil] = useState(() => obtenerOCrearPropietario(sesion))
+  const [perfil, setPerfil] = useState(null)
+
+  useEffect(() => {
+    obtenerMiPerfil().then(setPerfil)
+  }, [])
 
   function manejarNotificaciones(e) {
-    const actualizado = actualizarPropietarioPorCorreo(sesion.correo, { notificaciones: e.target.checked })
-    setPerfil(actualizado)
+    // Preferencia local a la sesión del navegador: el backend aún no tiene
+    // un campo de notificaciones editable desde el frontend.
+    setPerfil((actual) => ({ ...actual, notificaciones: e.target.checked }))
+  }
+
+  if (!perfil) {
+    return <CargandoPagina texto="Cargando perfil..." />
   }
 
   return (

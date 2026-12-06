@@ -1,15 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { obtenerSesion } from '../../data/usuarios'
-import { obtenerOCrearBarbero, actualizarBarberoPorCorreo } from '../../data/barberos'
+import { obtenerMiPerfil, actualizarMiPerfil } from '../../data/barberos'
+import CargandoPagina from '../../components/CargandoPagina'
 
 function PerfilBarbero() {
-  const sesion = obtenerSesion()
-  const [perfil, setPerfil] = useState(() => obtenerOCrearBarbero(sesion))
+  const [perfil, setPerfil] = useState(null)
+
+  useEffect(() => {
+    obtenerMiPerfil().then(setPerfil)
+  }, [])
 
   function manejarNotificaciones(e) {
-    const actualizado = actualizarBarberoPorCorreo(sesion.correo, { notificaciones: e.target.checked })
-    setPerfil(actualizado)
+    // Preferencia local a la sesión del navegador: el backend aún no tiene
+    // un campo de notificaciones editable desde el frontend.
+    setPerfil((actual) => ({ ...actual, notificaciones: e.target.checked }))
+  }
+
+  if (!perfil) {
+    return <CargandoPagina texto="Cargando perfil..." />
   }
 
   return (
@@ -19,14 +27,6 @@ function PerfilBarbero() {
 
       <section className="mb-4">
         <h2 className="h4">Información personal</h2>
-        {perfil.imagen && (
-          <img
-            src={perfil.imagen}
-            alt={perfil.nombre}
-            className="rounded-circle mb-3"
-            style={{ width: '120px', height: '120px', objectFit: 'cover' }}
-          />
-        )}
         <dl>
           <dt>Nombre Completo</dt>
           <dd>{perfil.nombre}</dd>

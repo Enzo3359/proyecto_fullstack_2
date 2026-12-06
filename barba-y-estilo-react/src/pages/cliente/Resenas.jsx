@@ -1,13 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { obtenerResenas, crearResena } from '../../data/resenas'
 import Reveal from '../../components/Reveal'
-
-const RESENAS_SEMILLA = [
-  { id: 'seed-1', nombre: 'Enzo Moraga', calificacion: 5, comentario: 'Excelente atención, el mejor corte que me han hecho en años. Muy profesionales y puntuales.' },
-  { id: 'seed-2', nombre: 'Martin Roa', calificacion: 5, comentario: 'Me encantó el ambiente del local y el resultado del fade quedó espectacular. Sin duda vuelvo.' },
-  { id: 'seed-3', nombre: 'Ciro Huentelican', calificacion: 4, comentario: 'Buen servicio en general, aunque tuve que esperar un poco más de lo esperado. El corte quedó bien igual.' },
-  { id: 'seed-4', nombre: 'Agustin Opazo', calificacion: 5, comentario: 'Llevo años viniendo a esta barbería y nunca me han decepcionado. Recomendado 100%.' },
-]
 
 function estrellas(numero) {
   const cant = Number(numero) || 5
@@ -15,12 +8,18 @@ function estrellas(numero) {
 }
 
 function Resenas() {
-  const [resenas, setResenas] = useState(obtenerResenas())
+  const [resenas, setResenas] = useState([])
+  const [cargando, setCargando] = useState(true)
   const [nombre, setNombre] = useState('')
   const [calificacion, setCalificacion] = useState('5')
   const [comentario, setComentario] = useState('')
+  const [enviando, setEnviando] = useState(false)
 
-  function manejarEnvio(e) {
+  useEffect(() => {
+    obtenerResenas().then(setResenas).finally(() => setCargando(false))
+  }, [])
+
+  async function manejarEnvio(e) {
     e.preventDefault()
 
     if (!nombre || !comentario) {
@@ -28,34 +27,42 @@ function Resenas() {
       return
     }
 
-    crearResena({ nombre, calificacion, comentario })
-    setResenas(obtenerResenas())
-    setNombre('')
-    setComentario('')
-    setCalificacion('5')
-
-    alert('¡Gracias por tu reseña!')
+    setEnviando(true)
+    try {
+      await crearResena({ nombre, calificacion, comentario })
+      setResenas(await obtenerResenas())
+      setNombre('')
+      setComentario('')
+      setCalificacion('5')
+      alert('¡Gracias por tu reseña!')
+    } catch (error) {
+      alert(error.message)
+    } finally {
+      setEnviando(false)
+    }
   }
-
-  const todasLasResenas = [...resenas].reverse().concat(RESENAS_SEMILLA)
 
   return (
     <main className="container py-5">
       <h1 className="text-center">Reseñas de nuestros clientes</h1>
       <p className="text-center">Cuéntanos tu experiencia o lee lo que opina la comunidad</p>
 
-      <div className="row row-cols-1 row-cols-md-2 g-3 my-4">
-        {todasLasResenas.map((r) => (
-          <Reveal className="col" key={r.id}>
-            <article className="card h-100 bg-dark text-white border-danger hover-lift">
-              <div className="card-body">
-                <p><strong>{r.nombre}:</strong> {estrellas(r.calificacion)}</p>
-                <blockquote className="mb-0 fst-italic">"{r.comentario}"</blockquote>
-              </div>
-            </article>
-          </Reveal>
-        ))}
-      </div>
+      {cargando ? (
+        <p className="text-center text-secondary my-4">Cargando reseñas...</p>
+      ) : (
+        <div className="row row-cols-1 row-cols-md-2 g-3 my-4">
+          {resenas.map((r) => (
+            <Reveal className="col" key={r.id}>
+              <article className="card h-100 bg-dark text-white border-danger">
+                <div className="card-body">
+                  <p><strong>{r.nombre}:</strong> {estrellas(r.calificacion)}</p>
+                  <blockquote className="mb-0 fst-italic">"{r.comentario}"</blockquote>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      )}
 
       <h2>Danos tu opinión:</h2>
       <form onSubmit={manejarEnvio} style={{ maxWidth: '500px' }}>
@@ -100,7 +107,9 @@ function Resenas() {
           ></textarea>
         </div>
 
-        <button type="submit" className="btn btn-danger">PUBLICAR RESEÑA</button>
+        <button type="submit" className="btn btn-danger" disabled={enviando}>
+          {enviando ? 'Publicando...' : 'Publicar reseña'}
+        </button>
       </form>
     </main>
   )

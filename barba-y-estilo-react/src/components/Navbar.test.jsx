@@ -18,8 +18,23 @@ describe('<Navbar />', () => {
     )
 
     expect(screen.getByText('Cortes')).toBeInTheDocument()
-    expect(screen.getByText('Cerrar Sesión')).toBeInTheDocument()
+    expect(screen.getByLabelText('Cerrar sesión')).toBeInTheDocument()
     expect(screen.queryByText('Reservar Cita')).not.toBeInTheDocument()
+  })
+
+  it('no muestra "Iniciar sesión" ni "Registrarse" cuando hay un Cliente con sesión activa', () => {
+    localStorage.setItem('sesionActual', JSON.stringify({ correo: 'cliente@gmail.com', nombre: 'Juan', rol: 'cliente' }))
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Navbar />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByText('Mis reservas')).toBeInTheDocument()
+    expect(screen.getByLabelText('Cerrar sesión')).toBeInTheDocument()
+    expect(screen.queryByText('Iniciar sesión')).not.toBeInTheDocument()
+    expect(screen.queryByText('Registrarse')).not.toBeInTheDocument()
   })
 
   it('muestra los links públicos de Cliente cuando no hay sesión activa', () => {

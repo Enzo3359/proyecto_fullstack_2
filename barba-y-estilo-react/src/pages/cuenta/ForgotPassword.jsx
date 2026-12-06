@@ -1,14 +1,26 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { recuperarContrasena } from '../../data/usuarios'
 
 function ForgotPassword() {
   const [correo, setCorreo] = useState('')
   const [enviado, setEnviado] = useState(false)
+  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState('')
 
-  function manejarEnvio(e) {
+  async function manejarEnvio(e) {
     e.preventDefault()
-    // Simulación: no hay backend ni envío de correo real.
-    setEnviado(true)
+    setError('')
+    setEnviando(true)
+
+    try {
+      await recuperarContrasena({ correo })
+      setEnviado(true)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setEnviando(false)
+    }
   }
 
   return (
@@ -25,6 +37,7 @@ function ForgotPassword() {
         </p>
       ) : (
         <form onSubmit={manejarEnvio}>
+          {error && <p className="text-danger">{error}</p>}
           <div className="mb-3">
             <label htmlFor="correo" className="form-label">Correo Electrónico:</label>
             <input
@@ -38,7 +51,9 @@ function ForgotPassword() {
             />
           </div>
 
-          <button type="submit" className="btn btn-danger w-100">Enviar enlace</button>
+          <button type="submit" className="btn btn-danger w-100" disabled={enviando}>
+            {enviando ? 'Enviando...' : 'Enviar enlace'}
+          </button>
         </form>
       )}
 

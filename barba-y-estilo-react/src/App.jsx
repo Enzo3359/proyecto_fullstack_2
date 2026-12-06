@@ -7,6 +7,7 @@ import Home from './pages/Home'
 import Login from './pages/cuenta/Login'
 import Register from './pages/cuenta/Register'
 import ForgotPassword from './pages/cuenta/ForgotPassword'
+import ResetPassword from './pages/cuenta/ResetPassword'
 import Catalogo from './pages/cliente/Catalogo'
 import ReservaCita from './pages/cliente/ReservaCita'
 import MisReservas from './pages/cliente/MisReservas'
@@ -18,11 +19,11 @@ import Cortes from './pages/barbero/Cortes'
 import PerfilBarbero from './pages/barbero/Perfil'
 import EditarPerfilBarbero from './pages/barbero/EditarPerfil'
 import DashboardPropietario from './pages/propietario/Dashboard'
+import AgregarBarbero from './pages/propietario/AgregarBarbero'
 import ReservasPropietario from './pages/propietario/Reservas'
 import Ingresos from './pages/propietario/Ingresos'
 import PerfilPropietario from './pages/propietario/Perfil'
 import EditarPerfilPropietario from './pages/propietario/EditarPerfil'
-import AgregarBarbero from './pages/propietario/AgregarBarbero'
 
 function App() {
   const location = useLocation()
@@ -38,25 +39,26 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/restablecer-contrasena" element={<ResetPassword />} />
 
         <Route path="/servicios" element={<Catalogo />} />
-        <Route path="/reservar" element={<RequireAuth><ReservaCita /></RequireAuth>} />
-        <Route path="/mis-reservas" element={<MisReservas />} />
+        <Route path="/reservar" element={<RequireAuth rolesPermitidos={['cliente']}><ReservaCita /></RequireAuth>} />
+        <Route path="/mis-reservas" element={<RequireAuth rolesPermitidos={['cliente']}><MisReservas /></RequireAuth>} />
         <Route path="/resenas" element={<Resenas />} />
         <Route path="/contactos" element={<Contactos />} />
         <Route path="/conocenos" element={<Conocenos />} />
 
-        <Route path="/barbero" element={<RequireAuth><DashboardBarbero /></RequireAuth>} />
-        <Route path="/barbero/cortes" element={<RequireAuth><Cortes /></RequireAuth>} />
-        <Route path="/barbero/perfil" element={<RequireAuth><PerfilBarbero /></RequireAuth>} />
-        <Route path="/barbero/perfil/editar" element={<RequireAuth><EditarPerfilBarbero /></RequireAuth>} />
+        <Route path="/barbero" element={<RequireAuth rolesPermitidos={['barbero']}><DashboardBarbero /></RequireAuth>} />
+        <Route path="/barbero/cortes" element={<RequireAuth rolesPermitidos={['barbero']}><Cortes /></RequireAuth>} />
+        <Route path="/barbero/perfil" element={<RequireAuth rolesPermitidos={['barbero']}><PerfilBarbero /></RequireAuth>} />
+        <Route path="/barbero/perfil/editar" element={<RequireAuth rolesPermitidos={['barbero']}><EditarPerfilBarbero /></RequireAuth>} />
 
-        <Route path="/propietario" element={<RequireAuth><DashboardPropietario /></RequireAuth>} />
-        <Route path="/propietario/reservas" element={<RequireAuth><ReservasPropietario /></RequireAuth>} />
-        <Route path="/propietario/ingresos" element={<RequireAuth><Ingresos /></RequireAuth>} />
-        <Route path="/propietario/perfil" element={<RequireAuth><PerfilPropietario /></RequireAuth>} />
-        <Route path="/propietario/perfil/editar" element={<RequireAuth><EditarPerfilPropietario /></RequireAuth>} />
-        <Route path="/propietario/barberos/nuevo" element={<RequireAuth><AgregarBarbero /></RequireAuth>} />
+        <Route path="/propietario" element={<RequireAuth rolesPermitidos={['propietario']}><DashboardPropietario /></RequireAuth>} />
+        <Route path="/propietario/agregar-barbero" element={<RequireAuth rolesPermitidos={['propietario']}><AgregarBarbero /></RequireAuth>} />
+        <Route path="/propietario/reservas" element={<RequireAuth rolesPermitidos={['propietario']}><ReservasPropietario /></RequireAuth>} />
+        <Route path="/propietario/ingresos" element={<RequireAuth rolesPermitidos={['propietario']}><Ingresos /></RequireAuth>} />
+        <Route path="/propietario/perfil" element={<RequireAuth rolesPermitidos={['propietario']}><PerfilPropietario /></RequireAuth>} />
+        <Route path="/propietario/perfil/editar" element={<RequireAuth rolesPermitidos={['propietario']}><EditarPerfilPropietario /></RequireAuth>} />
       </Routes>
       </div>
 
