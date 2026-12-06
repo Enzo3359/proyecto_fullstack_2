@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import { obtenerCortes } from '../../data/cortes'
-
-function formatearCLP(numero) {
-  return '$' + Number(numero).toLocaleString('es-CL')
-}
+import { formatearCLP } from '../../utils/formato'
+import CargandoPagina from '../../components/CargandoPagina'
 
 function Ingresos() {
   const [cortes, setCortes] = useState([])
@@ -13,7 +11,7 @@ function Ingresos() {
     obtenerCortes().then(setCortes).finally(() => setCargando(false))
   }, [])
 
-  const totalIngresos = cortes.reduce((suma, c) => suma + Number(c.importe), 0)
+  const totalIngresos = cortes.reduce((suma, c) => suma + Number(c.montoCorte), 0)
   const totalCortes = cortes.length
   const ticketPromedio = totalCortes > 0 ? totalIngresos / totalCortes : 0
 
@@ -23,11 +21,11 @@ function Ingresos() {
       resumenPorBarbero[c.barbero] = { cortes: 0, ingresos: 0 }
     }
     resumenPorBarbero[c.barbero].cortes += 1
-    resumenPorBarbero[c.barbero].ingresos += Number(c.importe)
+    resumenPorBarbero[c.barbero].ingresos += Number(c.montoCorte)
   })
 
   if (cargando) {
-    return <main className="container py-5"><p className="text-secondary">Cargando ingresos...</p></main>
+    return <CargandoPagina texto="Cargando ingresos..." />
   }
 
   return (

@@ -3,10 +3,8 @@ import { Link } from 'react-router-dom'
 import { obtenerBarberos } from '../../data/barberos'
 import { obtenerReservas } from '../../data/reservas'
 import { obtenerCortes } from '../../data/cortes'
-
-function formatearCLP(numero) {
-  return '$' + Number(numero).toLocaleString('es-CL')
-}
+import { formatearCLP } from '../../utils/formato'
+import CargandoPagina from '../../components/CargandoPagina'
 
 function DashboardPropietario() {
   const [barberos, setBarberos] = useState([])
@@ -25,7 +23,7 @@ function DashboardPropietario() {
 
   const completadas = reservas.filter((r) => r.pagada).length
   const pendientes = reservas.length - completadas
-  const ingresosCobrados = cortes.reduce((suma, c) => suma + Number(c.importe), 0)
+  const ingresosCobrados = cortes.reduce((suma, c) => suma + Number(c.montoCorte), 0)
 
   const equipoHoy = barberos.map((b) => {
     const reservasDelBarbero = reservas.filter((r) => r.barberoCorreo === b.correo)
@@ -42,7 +40,7 @@ function DashboardPropietario() {
     .filter((c) => c.fecha?.startsWith(mesActual))
     .forEach((c) => {
       const dia = c.fecha.slice(8, 10)
-      ingresosPorDia[dia] = (ingresosPorDia[dia] || 0) + Number(c.importe)
+      ingresosPorDia[dia] = (ingresosPorDia[dia] || 0) + Number(c.montoCorte)
     })
   const diasConIngreso = Object.entries(ingresosPorDia).sort(([a], [b]) => a.localeCompare(b))
   const maxIngresoDia = Math.max(1, ...diasConIngreso.map(([, valor]) => valor))
@@ -50,7 +48,7 @@ function DashboardPropietario() {
   const fechaLegible = hoy.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
   if (cargando) {
-    return <main className="container py-5"><p className="text-secondary">Cargando panel...</p></main>
+    return <CargandoPagina texto="Cargando panel..." />
   }
 
   return (

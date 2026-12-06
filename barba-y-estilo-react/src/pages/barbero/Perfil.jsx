@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { obtenerMiPerfil, actualizarMiPerfil } from '../../data/barberos'
+import CargandoPagina from '../../components/CargandoPagina'
 
 function PerfilBarbero() {
   const [perfil, setPerfil] = useState(null)
@@ -16,7 +17,7 @@ function PerfilBarbero() {
   }
 
   if (!perfil) {
-    return <main className="container py-5"><p className="text-secondary">Cargando perfil...</p></main>
+    return <CargandoPagina texto="Cargando perfil..." />
   }
 
   return (

@@ -3,13 +3,10 @@ import { Link, useLocation } from 'react-router-dom'
 import { obtenerServicios } from '../../data/servicios'
 import { obtenerBarberos } from '../../data/barberos'
 import { crearReserva, HORARIOS } from '../../data/reservas'
+import { formatearCLP } from '../../utils/formato'
 
 const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
-
-function formatearCLP(numero) {
-  return '$' + Number(numero).toLocaleString('es-CL')
-}
 
 function celdasDelMes(anio, mes) {
   const primerDia = new Date(anio, mes, 1)

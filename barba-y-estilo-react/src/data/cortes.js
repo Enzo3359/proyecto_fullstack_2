@@ -5,8 +5,8 @@ function normalizar(corte) {
     return { ...corte, barbero: corte.barberoNombre };
 }
 
-export async function crearCorte({ cliente, servicio, barberoNombre, fecha, importe }) {
-    const corte = await apiReservas.crearCorte({ cliente, servicio, barberoNombre, fecha, importe: Number(importe) });
+export async function crearCorte({ cliente, servicio, barberoNombre, fecha, montoCorte }) {
+    const corte = await apiReservas.crearCorte({ cliente, servicio, barberoNombre, fecha, montoCorte: Number(montoCorte) });
     return normalizar(corte);
 }
 

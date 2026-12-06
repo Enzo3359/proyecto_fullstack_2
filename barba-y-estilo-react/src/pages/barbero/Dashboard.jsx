@@ -3,10 +3,8 @@ import { Link } from 'react-router-dom'
 import { obtenerSesion } from '../../data/usuarios'
 import { obtenerAgendaDeBarbero } from '../../data/reservas'
 import { obtenerMisCortes } from '../../data/cortes'
-
-function formatearCLP(numero) {
-  return '$' + Number(numero).toLocaleString('es-CL')
-}
+import { formatearCLP } from '../../utils/formato'
+import CargandoPagina from '../../components/CargandoPagina'
 
 function DashboardBarbero() {
   const sesion = obtenerSesion()
@@ -26,11 +24,11 @@ function DashboardBarbero() {
     .sort((a, b) => a.hora.localeCompare(b.hora))
   const completadasHoy = reservasHoy.filter((r) => r.pagada).length
 
-  const ingresosTotales = cortes.reduce((suma, c) => suma + Number(c.importe), 0)
+  const ingresosTotales = cortes.reduce((suma, c) => suma + Number(c.montoCorte), 0)
   const ultimos = cortes.slice(-5).reverse()
 
   if (cargando) {
-    return <main className="container py-5"><p className="text-secondary">Cargando tu panel...</p></main>
+    return <CargandoPagina texto="Cargando tu panel..." />
   }
 
   return (
@@ -119,7 +117,7 @@ function DashboardBarbero() {
                   <td>{c.cliente}</td>
                   <td>{c.servicio}</td>
                   <td>{c.fecha}</td>
-                  <td>{formatearCLP(c.importe)}</td>
+                  <td>{formatearCLP(c.montoCorte)}</td>
                 </tr>
               ))
             )}

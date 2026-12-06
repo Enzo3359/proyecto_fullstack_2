@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { obtenerReservas, HORARIOS } from '../../data/reservas'
 import { obtenerBarberos } from '../../data/barberos'
+import CargandoPagina from '../../components/CargandoPagina'
 
 const ESTADOS = [
   { valor: 'todas', etiqueta: 'Todas' },
@@ -44,7 +45,7 @@ function ReservasPropietario() {
   })
 
   if (cargando) {
-    return <main className="container py-5"><p className="text-secondary">Cargando reservas...</p></main>
+    return <CargandoPagina texto="Cargando reservas..." />
   }
 
   return (

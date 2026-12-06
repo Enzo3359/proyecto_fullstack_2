@@ -2,12 +2,10 @@ import { useEffect, useState } from 'react'
 import { obtenerSesion } from '../../data/usuarios'
 import { obtenerAgendaDeBarbero, marcarReservaComoPagada } from '../../data/reservas'
 import { crearCorte, obtenerMisCortes, eliminarCorte } from '../../data/cortes'
+import { formatearCLP } from '../../utils/formato'
+import CargandoPagina from '../../components/CargandoPagina'
 
 const SERVICIOS_CORTE = ['Corte Pelo', 'Arreglo Barba', 'Tintura']
-
-function formatearCLP(numero) {
-  return '$' + Number(numero).toLocaleString('es-CL')
-}
 
 function Cortes() {
   const sesion = obtenerSesion()
@@ -20,7 +18,7 @@ function Cortes() {
   const [cliente, setCliente] = useState('')
   const [servicio, setServicio] = useState(SERVICIOS_CORTE[0])
   const [fecha, setFecha] = useState('')
-  const [importe, setImporte] = useState('')
+  const [montoCorte, setMontoCorte] = useState('')
 
   useEffect(() => {
     cargarDatos()
@@ -46,7 +44,7 @@ function Cortes() {
     }
 
     await marcarReservaComoPagada(reserva.id, monto)
-    await crearCorte({ cliente: reserva.nombre, servicio: reserva.servicio, barberoNombre: sesion.nombre, fecha: reserva.fecha, importe: monto })
+    await crearCorte({ cliente: reserva.nombre, servicio: reserva.servicio, barberoNombre: sesion.nombre, fecha: reserva.fecha, montoCorte: monto })
 
     await cargarDatos()
     setMontos((actual) => ({ ...actual, [reserva.id]: '' }))
@@ -55,17 +53,17 @@ function Cortes() {
   async function manejarEnvio(e) {
     e.preventDefault()
 
-    if (!cliente || !servicio || !fecha || !importe) {
+    if (!cliente || !servicio || !fecha || !montoCorte) {
       alert('Por favor completa todos los campos.')
       return
     }
 
-    await crearCorte({ cliente, servicio, barberoNombre: sesion.nombre, fecha, importe })
+    await crearCorte({ cliente, servicio, barberoNombre: sesion.nombre, fecha, montoCorte })
     await cargarDatos()
 
     setCliente('')
     setFecha('')
-    setImporte('')
+    setMontoCorte('')
 
     alert('¡Corte registrado con éxito!')
   }
@@ -77,7 +75,7 @@ function Cortes() {
   }
 
   if (cargando) {
-    return <main className="container py-5"><p className="text-secondary">Cargando...</p></main>
+    return <CargandoPagina texto="Cargando..." />
   }
 
   return (
@@ -179,13 +177,13 @@ function Cortes() {
           </div>
 
           <div className="mb-3">
-            <label htmlFor="importe" className="form-label">Ingreso ($):</label>
+            <label htmlFor="montoCorte" className="form-label">Ingreso ($):</label>
             <input
               type="number"
               className="form-control"
-              id="importe"
-              value={importe}
-              onChange={(e) => setImporte(e.target.value)}
+              id="montoCorte"
+              value={montoCorte}
+              onChange={(e) => setMontoCorte(e.target.value)}
               required
               placeholder="Ej: 6500"
             />
@@ -216,7 +214,7 @@ function Cortes() {
                   <td><strong>{c.cliente}</strong></td>
                   <td>{c.servicio}</td>
                   <td>{c.fecha}</td>
-                  <td className="text-warning fw-bold">${Number(c.importe).toLocaleString('es-CL')}</td>
+                  <td className="text-warning fw-bold">${Number(c.montoCorte).toLocaleString('es-CL')}</td>
                   <td>
                     <button className="btn btn-outline-danger btn-sm" onClick={() => manejarEliminar(c.id)}>
                       Eliminar

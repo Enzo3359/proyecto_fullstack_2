@@ -50,10 +50,10 @@ export function crearResena({ nombre, calificacion, comentario }) {
     })
 }
 
-export function crearCorte({ cliente, servicio, barberoNombre, fecha, importe }) {
+export function crearCorte({ cliente, servicio, barberoNombre, fecha, montoCorte }) {
     return solicitar(BASE_URL, '/api/v1/cortes', {
         method: 'POST',
-        body: { cliente, servicio, barberoNombre, fecha, importe }
+        body: { cliente, servicio, barberoNombre, fecha, montoCorte }
     })
 }
 
