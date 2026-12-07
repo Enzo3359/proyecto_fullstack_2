@@ -32,6 +32,8 @@ export async function obtenerReservas() {
     return reservas.map(normalizar);
 }
 
+// Solo BARBERO puede marcar una reserva como pagada (lo exige SecurityConfig en ms-reservas);
+// se usa desde pages/barbero/Cortes.jsx, nunca desde pantallas de cliente.
 export async function marcarReservaComoPagada(id, importe) {
     const reserva = await apiReservas.marcarReservaComoPagada(id, importe);
     return normalizar(reserva);

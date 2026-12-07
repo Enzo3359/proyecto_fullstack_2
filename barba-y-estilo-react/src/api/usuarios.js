@@ -30,7 +30,7 @@ export function recuperarContrasena({ correo }) {
 export function restablecerContrasena({ token, nuevaContrasena }) {
     return solicitar(BASE_URL, '/api/v1/autenticacion/restablecer-contrasena', {
         method: 'POST',
-        body: { token, nuevaContrasena },
+        body: { token, contrasenaNueva: nuevaContrasena },
         autenticado: false
     })
 }
@@ -43,6 +43,13 @@ export function actualizarMiPerfil({ nombre, telefono, especialidad, descripcion
     return solicitar(BASE_URL, '/api/v1/usuarios/perfil', {
         method: 'PUT',
         body: { nombre, telefono, especialidad, descripcion }
+    })
+}
+
+export function cambiarContrasena({ contrasenaActual, contrasenaNueva }) {
+    return solicitar(BASE_URL, '/api/v1/usuarios/perfil/contrasena', {
+        method: 'POST',
+        body: { contrasenaActual, contrasenaNueva }
     })
 }
 

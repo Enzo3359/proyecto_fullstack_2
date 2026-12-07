@@ -1,30 +1,54 @@
 import { useState } from 'react'
+import { cambiarContrasena } from '../data/usuarios'
 
 function FormularioCambiarContrasena() {
+  const [contrasenaActual, setContrasenaActual] = useState('')
   const [contrasenaNueva, setContrasenaNueva] = useState('')
   const [contrasenaConfirmar, setContrasenaConfirmar] = useState('')
   const [mensajeSeguridad, setMensajeSeguridad] = useState('')
+  const [esError, setEsError] = useState(false)
+  const [enviando, setEnviando] = useState(false)
 
-  function cambiarContrasena(e) {
+  async function manejarCambio(e) {
     e.preventDefault()
+    setMensajeSeguridad('')
 
     if (contrasenaNueva !== contrasenaConfirmar) {
+      setEsError(true)
       setMensajeSeguridad('Las contraseñas no coinciden.')
       return
     }
 
-    setMensajeSeguridad('Contraseña actualizada.')
-    setContrasenaNueva('')
-    setContrasenaConfirmar('')
+    setEnviando(true)
+    try {
+      await cambiarContrasena({ contrasenaActual, contrasenaNueva })
+      setEsError(false)
+      setMensajeSeguridad('Contraseña actualizada.')
+      setContrasenaActual('')
+      setContrasenaNueva('')
+      setContrasenaConfirmar('')
+    } catch (error) {
+      setEsError(true)
+      setMensajeSeguridad(error.message)
+    } finally {
+      setEnviando(false)
+    }
   }
 
   return (
     <section>
       <h2 className="h4">Seguridad de la cuenta</h2>
-      <form onSubmit={cambiarContrasena}>
+      <form onSubmit={manejarCambio}>
         <div className="mb-3">
           <label htmlFor="contrasena-actual" className="form-label">Contraseña Actual:</label>
-          <input type="password" className="form-control" id="contrasena-actual" required />
+          <input
+            type="password"
+            className="form-control"
+            id="contrasena-actual"
+            value={contrasenaActual}
+            onChange={(e) => setContrasenaActual(e.target.value)}
+            required
+          />
         </div>
 
         <div className="mb-3">
@@ -36,6 +60,7 @@ function FormularioCambiarContrasena() {
             value={contrasenaNueva}
             onChange={(e) => setContrasenaNueva(e.target.value)}
             required
+            minLength={6}
           />
         </div>
 
@@ -48,16 +73,19 @@ function FormularioCambiarContrasena() {
             value={contrasenaConfirmar}
             onChange={(e) => setContrasenaConfirmar(e.target.value)}
             required
+            minLength={6}
           />
         </div>
 
         {mensajeSeguridad && (
-          <p className={mensajeSeguridad === 'Contraseña actualizada.' ? 'text-success fw-bold' : 'text-danger fw-bold'}>
+          <p className={esError ? 'text-danger fw-bold' : 'text-success fw-bold'}>
             {mensajeSeguridad}
           </p>
         )}
 
-        <button type="submit" className="btn btn-danger">Cambiar contraseña</button>
+        <button type="submit" className="btn btn-danger" disabled={enviando}>
+          {enviando ? 'Cambiando...' : 'Cambiar contraseña'}
+        </button>
       </form>
     </section>
   )

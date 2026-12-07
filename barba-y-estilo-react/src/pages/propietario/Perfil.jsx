@@ -2,18 +2,24 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { obtenerMiPerfil } from '../../data/propietarios'
 import CargandoPagina from '../../components/CargandoPagina'
+import ErrorPagina from '../../components/ErrorPagina'
 
 function PerfilPropietario() {
   const [perfil, setPerfil] = useState(null)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    obtenerMiPerfil().then(setPerfil)
+    obtenerMiPerfil().then(setPerfil).catch((e) => setError(e.message))
   }, [])
 
   function manejarNotificaciones(e) {
     // Preferencia local a la sesión del navegador: el backend aún no tiene
     // un campo de notificaciones editable desde el frontend.
     setPerfil((actual) => ({ ...actual, notificaciones: e.target.checked }))
+  }
+
+  if (error) {
+    return <ErrorPagina texto={error} />
   }
 
   if (!perfil) {

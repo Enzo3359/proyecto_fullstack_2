@@ -21,6 +21,10 @@ export function recuperarContrasena({ correo }) {
     return apiUsuarios.recuperarContrasena({ correo });
 }
 
+export function cambiarContrasena({ contrasenaActual, contrasenaNueva }) {
+    return apiUsuarios.cambiarContrasena({ contrasenaActual, contrasenaNueva });
+}
+
 export function restablecerContrasena({ token, nuevaContrasena }) {
     return apiUsuarios.restablecerContrasena({ token, nuevaContrasena });
 }

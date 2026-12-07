@@ -3,21 +3,24 @@ import { Link } from 'react-router-dom'
 import { obtenerBarberos } from '../../data/barberos'
 import { obtenerReservas } from '../../data/reservas'
 import { obtenerCortes } from '../../data/cortes'
-import { formatearCLP } from '../../utils/formato'
+import { formatearCLP, fechaLocalISO } from '../../utils/formato'
 import CargandoPagina from '../../components/CargandoPagina'
+import ErrorPagina from '../../components/ErrorPagina'
 
 function DashboardPropietario() {
   const [barberos, setBarberos] = useState([])
   const [reservas, setReservas] = useState([])
   const [cortes, setCortes] = useState([])
   const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
   const [hoy] = useState(() => new Date())
-  const hoyISO = hoy.toISOString().split('T')[0]
+  const hoyISO = fechaLocalISO(hoy)
   const mesActual = hoyISO.slice(0, 7)
 
   useEffect(() => {
     Promise.all([obtenerBarberos(), obtenerReservas(), obtenerCortes()])
       .then(([b, r, c]) => { setBarberos(b); setReservas(r); setCortes(c) })
+      .catch((e) => setError(e.message))
       .finally(() => setCargando(false))
   }, [])
 
@@ -49,6 +52,10 @@ function DashboardPropietario() {
 
   if (cargando) {
     return <CargandoPagina texto="Cargando panel..." />
+  }
+
+  if (error) {
+    return <ErrorPagina texto={error} />
   }
 
   return (

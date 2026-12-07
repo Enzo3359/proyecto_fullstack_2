@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { obtenerMiPerfil, actualizarMiPerfil } from '../../data/barberos'
 import FormularioCambiarContrasena from '../../components/FormularioCambiarContrasena'
 import CargandoPagina from '../../components/CargandoPagina'
+import ErrorPagina from '../../components/ErrorPagina'
 
 function EditarPerfilBarbero() {
   const navigate = useNavigate()
   const [perfil, setPerfil] = useState(null)
+  const [error, setError] = useState('')
 
   const [nombre, setNombre] = useState('')
   const [telefono, setTelefono] = useState('')
@@ -21,7 +23,7 @@ function EditarPerfilBarbero() {
       setTelefono(p.telefono || '')
       setEspecialidad(p.especialidad || '')
       setDescripcion(p.descripcion || '')
-    })
+    }).catch((e) => setError(e.message))
   }, [])
 
   async function guardarDatos(e) {
@@ -35,6 +37,10 @@ function EditarPerfilBarbero() {
     } finally {
       setGuardando(false)
     }
+  }
+
+  if (error) {
+    return <ErrorPagina texto={error} />
   }
 
   if (!perfil) {

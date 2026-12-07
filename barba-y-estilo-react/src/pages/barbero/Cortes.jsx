@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { obtenerSesion } from '../../data/usuarios'
 import { obtenerAgendaDeBarbero, marcarReservaComoPagada } from '../../data/reservas'
+// crearCorte se usa solo para el registro manual "sin reserva previa" (manejarEnvio);
+// al cobrar una reserva (manejarMarcarPagada) el backend ya crea el corte en la misma
+// operación atómica, así que ahí no hay que llamarlo de nuevo.
 import { crearCorte, obtenerMisCortes, eliminarCorte } from '../../data/cortes'
 import { formatearCLP } from '../../utils/formato'
 import CargandoPagina from '../../components/CargandoPagina'
@@ -14,6 +17,7 @@ function Cortes() {
   const [cortes, setCortes] = useState([])
   const [cargando, setCargando] = useState(true)
   const [montos, setMontos] = useState({})
+  const [cobrando, setCobrando] = useState({})
 
   const [cliente, setCliente] = useState('')
   const [servicio, setServicio] = useState(SERVICIOS_CORTE[0])
@@ -36,6 +40,8 @@ function Cortes() {
     .reduce((suma, r) => suma + Number(r.importe || 0), 0)
 
   async function manejarMarcarPagada(reserva) {
+    if (cobrando[reserva.id]) return
+
     const monto = montos[reserva.id]
 
     if (!monto || Number(monto) <= 0) {
@@ -43,11 +49,18 @@ function Cortes() {
       return
     }
 
-    await marcarReservaComoPagada(reserva.id, monto)
-    await crearCorte({ cliente: reserva.nombre, servicio: reserva.servicio, barberoNombre: sesion.nombre, fecha: reserva.fecha, montoCorte: monto })
-
-    await cargarDatos()
-    setMontos((actual) => ({ ...actual, [reserva.id]: '' }))
+    setCobrando((actual) => ({ ...actual, [reserva.id]: true }))
+    try {
+      // Una sola llamada atómica: el backend marca la reserva como pagada Y registra el
+      // corte correspondiente en la misma transacción (ver ReservaService.marcarComoPagada).
+      await marcarReservaComoPagada(reserva.id, monto)
+      await cargarDatos()
+      setMontos((actual) => ({ ...actual, [reserva.id]: '' }))
+    } catch (error) {
+      alert(error.message)
+    } finally {
+      setCobrando((actual) => ({ ...actual, [reserva.id]: false }))
+    }
   }
 
   async function manejarEnvio(e) {
@@ -124,8 +137,12 @@ function Cortes() {
                       />
                     </td>
                     <td>
-                      <button className="btn btn-danger btn-sm" onClick={() => manejarMarcarPagada(r)}>
-                        Marcar como pagada
+                      <button
+                        className="btn btn-danger btn-sm"
+                        onClick={() => manejarMarcarPagada(r)}
+                        disabled={!!cobrando[r.id]}
+                      >
+                        {cobrando[r.id] ? 'Cobrando...' : 'Marcar como pagada'}
                       </button>
                     </td>
                   </tr>

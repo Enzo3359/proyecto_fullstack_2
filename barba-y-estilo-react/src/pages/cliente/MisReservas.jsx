@@ -9,6 +9,12 @@ function MisReservas() {
     obtenerReservasDeCliente().then(setReservas).finally(() => setCargando(false))
   }, [])
 
+  // La cancelación gratuita está disponible hasta 1h antes de la cita (ver texto en ReservaCita.jsx).
+  function faltaMenosDeUnaHora(reserva) {
+    const fechaHora = new Date(`${reserva.fecha}T${reserva.hora}:00`)
+    return fechaHora.getTime() - Date.now() < 60 * 60 * 1000
+  }
+
   async function cancelar(id) {
     if (!confirm('¿Seguro que quieres cancelar esta reserva?')) return
     try {
@@ -46,9 +52,13 @@ function MisReservas() {
                   {reserva.pagada ? 'Pagada' : 'Pendiente de pago'}
                 </span>
                 {!reserva.pagada && (
-                  <button className="btn btn-outline-danger btn-sm" onClick={() => cancelar(reserva.id)}>
-                    Cancelar cita
-                  </button>
+                  faltaMenosDeUnaHora(reserva) ? (
+                    <span className="text-secondary small">Ya no se puede cancelar (falta menos de 1h)</span>
+                  ) : (
+                    <button className="btn btn-outline-danger btn-sm" onClick={() => cancelar(reserva.id)}>
+                      Cancelar cita
+                    </button>
+                  )
                 )}
               </div>
             </div>

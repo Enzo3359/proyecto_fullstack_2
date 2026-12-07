@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { obtenerReservas, HORARIOS } from '../../data/reservas'
 import { obtenerBarberos } from '../../data/barberos'
 import CargandoPagina from '../../components/CargandoPagina'
+import ErrorPagina from '../../components/ErrorPagina'
 
 const ESTADOS = [
   { valor: 'todas', etiqueta: 'Todas' },
@@ -19,6 +20,7 @@ function ReservasPropietario() {
   const [barberos, setBarberos] = useState([])
   const [todasLasReservas, setTodasLasReservas] = useState([])
   const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
   const [busqueda, setBusqueda] = useState('')
   const [fecha, setFecha] = useState('')
   const [hora, setHora] = useState('')
@@ -28,6 +30,7 @@ function ReservasPropietario() {
   useEffect(() => {
     Promise.all([obtenerBarberos(), obtenerReservas()])
       .then(([b, r]) => { setBarberos(b); setTodasLasReservas(r) })
+      .catch((e) => setError(e.message))
       .finally(() => setCargando(false))
   }, [])
 
@@ -48,6 +51,10 @@ function ReservasPropietario() {
     return <CargandoPagina texto="Cargando reservas..." />
   }
 
+  if (error) {
+    return <ErrorPagina texto={error} />
+  }
+
   return (
     <main className="container py-5">
       <h1 className="h3">Cada cita, bajo control.</h1>
@@ -55,31 +62,37 @@ function ReservasPropietario() {
 
       <div className="row g-2 mb-3">
         <div className="col-md-3">
+          <label htmlFor="filtro-cliente" className="visually-hidden">Buscar cliente</label>
           <input
             type="text"
             className="form-control"
+            id="filtro-cliente"
             placeholder="Buscar cliente"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />
         </div>
         <div className="col-md-3">
+          <label htmlFor="filtro-fecha" className="visually-hidden">Fecha</label>
           <input
             type="text"
             className="form-control"
+            id="filtro-fecha"
             placeholder="Fecha"
             value={fecha}
             onChange={(e) => setFecha(e.target.value)}
           />
         </div>
         <div className="col-md-3">
-          <select className="form-select" value={hora} onChange={(e) => setHora(e.target.value)}>
+          <label htmlFor="filtro-hora" className="visually-hidden">Hora</label>
+          <select id="filtro-hora" className="form-select" value={hora} onChange={(e) => setHora(e.target.value)}>
             <option value="">Todas las horas</option>
             {HORARIOS.map((h) => <option key={h} value={h}>{h}</option>)}
           </select>
         </div>
         <div className="col-md-3">
-          <select className="form-select" value={barberoCorreo} onChange={(e) => setBarberoCorreo(e.target.value)}>
+          <label htmlFor="filtro-barbero" className="visually-hidden">Barbero</label>
+          <select id="filtro-barbero" className="form-select" value={barberoCorreo} onChange={(e) => setBarberoCorreo(e.target.value)}>
             <option value="">Todos los barberos</option>
             {barberos.map((b) => <option key={b.id} value={b.correo}>{b.nombre}</option>)}
           </select>

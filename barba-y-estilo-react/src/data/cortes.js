@@ -5,6 +5,8 @@ function normalizar(corte) {
     return { ...corte, barbero: corte.barberoNombre };
 }
 
+// Solo BARBERO puede crear/eliminar cortes (lo exige SecurityConfig en ms-reservas);
+// se usa desde pages/barbero/Cortes.jsx, nunca desde pantallas de cliente.
 export async function crearCorte({ cliente, servicio, barberoNombre, fecha, montoCorte }) {
     const corte = await apiReservas.crearCorte({ cliente, servicio, barberoNombre, fecha, montoCorte: Number(montoCorte) });
     return normalizar(corte);
@@ -20,6 +22,7 @@ export async function obtenerCortes() {
     return cortes.map(normalizar);
 }
 
+// Solo BARBERO (sus propios cortes) o PROPIETARIO (lo exige SecurityConfig en ms-reservas).
 export function eliminarCorte(id) {
     return apiReservas.eliminarCorte(id);
 }

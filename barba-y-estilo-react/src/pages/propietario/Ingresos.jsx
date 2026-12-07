@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react'
 import { obtenerCortes } from '../../data/cortes'
 import { formatearCLP } from '../../utils/formato'
 import CargandoPagina from '../../components/CargandoPagina'
+import ErrorPagina from '../../components/ErrorPagina'
 
 function Ingresos() {
   const [cortes, setCortes] = useState([])
   const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    obtenerCortes().then(setCortes).finally(() => setCargando(false))
+    obtenerCortes().then(setCortes).catch((e) => setError(e.message)).finally(() => setCargando(false))
   }, [])
 
   const totalIngresos = cortes.reduce((suma, c) => suma + Number(c.montoCorte), 0)
@@ -26,6 +28,10 @@ function Ingresos() {
 
   if (cargando) {
     return <CargandoPagina texto="Cargando ingresos..." />
+  }
+
+  if (error) {
+    return <ErrorPagina texto={error} />
   }
 
   return (

@@ -4,6 +4,7 @@ import Footer from './components/Footer'
 import RequireAuth from './components/RequireAuth'
 
 import Home from './pages/Home'
+import NotFound from './pages/NotFound'
 import Login from './pages/cuenta/Login'
 import Register from './pages/cuenta/Register'
 import ForgotPassword from './pages/cuenta/ForgotPassword'
@@ -59,6 +60,8 @@ function App() {
         <Route path="/propietario/ingresos" element={<RequireAuth rolesPermitidos={['propietario']}><Ingresos /></RequireAuth>} />
         <Route path="/propietario/perfil" element={<RequireAuth rolesPermitidos={['propietario']}><PerfilPropietario /></RequireAuth>} />
         <Route path="/propietario/perfil/editar" element={<RequireAuth rolesPermitidos={['propietario']}><EditarPerfilPropietario /></RequireAuth>} />
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
       </div>
 

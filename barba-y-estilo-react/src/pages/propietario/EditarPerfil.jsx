@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { obtenerMiPerfil, actualizarMiPerfil } from '../../data/propietarios'
 import FormularioCambiarContrasena from '../../components/FormularioCambiarContrasena'
 import CargandoPagina from '../../components/CargandoPagina'
+import ErrorPagina from '../../components/ErrorPagina'
 
 function EditarPerfilPropietario() {
   const navigate = useNavigate()
   const [perfil, setPerfil] = useState(null)
+  const [error, setError] = useState('')
 
   const [nombre, setNombre] = useState('')
   const [telefono, setTelefono] = useState('')
@@ -17,7 +19,7 @@ function EditarPerfilPropietario() {
       setPerfil(p)
       setNombre(p.nombre)
       setTelefono(p.telefono || '')
-    })
+    }).catch((e) => setError(e.message))
   }, [])
 
   async function guardarDatos(e) {
@@ -31,6 +33,10 @@ function EditarPerfilPropietario() {
     } finally {
       setGuardando(false)
     }
+  }
+
+  if (error) {
+    return <ErrorPagina texto={error} />
   }
 
   if (!perfil) {

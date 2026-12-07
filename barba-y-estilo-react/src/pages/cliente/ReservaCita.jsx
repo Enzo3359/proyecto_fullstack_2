@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { obtenerServicios } from '../../data/servicios'
 import { obtenerBarberos } from '../../data/barberos'
 import { crearReserva, HORARIOS } from '../../data/reservas'
-import { formatearCLP } from '../../utils/formato'
+import { formatearCLP, fechaLocalISO } from '../../utils/formato'
 
 const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
@@ -17,7 +17,7 @@ function celdasDelMes(anio, mes) {
 
 function ReservaCita() {
   const [hoy] = useState(() => new Date())
-  const hoyISO = hoy.toISOString().split('T')[0]
+  const hoyISO = fechaLocalISO(hoy)
   const location = useLocation()
 
   const [barberos, setBarberos] = useState([])
@@ -140,7 +140,7 @@ function ReservaCita() {
               </div>
             ))}
           </div>
-          <button type="button" className="btn btn-danger" disabled={!barberoCorreo} onClick={() => setPaso(2)}>
+          <button type="button" className="btn btn-danger" disabled={!barberoCorreo} onClick={() => setPaso(servicioId ? 3 : 2)}>
             Siguiente
           </button>
         </section>

@@ -3,19 +3,22 @@ import { Link } from 'react-router-dom'
 import { obtenerSesion } from '../../data/usuarios'
 import { obtenerAgendaDeBarbero } from '../../data/reservas'
 import { obtenerMisCortes } from '../../data/cortes'
-import { formatearCLP } from '../../utils/formato'
+import { formatearCLP, fechaLocalISO } from '../../utils/formato'
 import CargandoPagina from '../../components/CargandoPagina'
+import ErrorPagina from '../../components/ErrorPagina'
 
 function DashboardBarbero() {
   const sesion = obtenerSesion()
-  const [hoyISO] = useState(() => new Date().toISOString().split('T')[0])
+  const [hoyISO] = useState(() => fechaLocalISO())
   const [reservas, setReservas] = useState([])
   const [cortes, setCortes] = useState([])
   const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     Promise.all([obtenerAgendaDeBarbero(), obtenerMisCortes()])
       .then(([r, c]) => { setReservas(r); setCortes(c) })
+      .catch((e) => setError(e.message))
       .finally(() => setCargando(false))
   }, [])
 
@@ -29,6 +32,10 @@ function DashboardBarbero() {
 
   if (cargando) {
     return <CargandoPagina texto="Cargando tu panel..." />
+  }
+
+  if (error) {
+    return <ErrorPagina texto={error} />
   }
 
   return (

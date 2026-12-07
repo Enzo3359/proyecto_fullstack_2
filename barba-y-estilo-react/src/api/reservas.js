@@ -42,11 +42,12 @@ export function listarResenas() {
     return solicitar(BASE_URL, '/api/v1/resenas', { autenticado: false })
 }
 
+// Pública (no requiere sesión), pero si hay una sesión de cliente activa igual se manda el
+// token: así el backend puede asociar clienteCorreo a la reseña cuando corresponda.
 export function crearResena({ nombre, calificacion, comentario }) {
     return solicitar(BASE_URL, '/api/v1/resenas', {
         method: 'POST',
-        body: { nombre, calificacion: Number(calificacion), comentario },
-        autenticado: false
+        body: { nombre, calificacion: Number(calificacion), comentario }
     })
 }
 

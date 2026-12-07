@@ -18,11 +18,16 @@ export async function solicitar(baseUrl, ruta, { method = 'GET', body, autentica
         if (token) headers.Authorization = `Bearer ${token}`
     }
 
-    const respuesta = await fetch(`${baseUrl}${ruta}`, {
-        method,
-        headers,
-        body: body ? JSON.stringify(body) : undefined
-    })
+    let respuesta
+    try {
+        respuesta = await fetch(`${baseUrl}${ruta}`, {
+            method,
+            headers,
+            body: body ? JSON.stringify(body) : undefined
+        })
+    } catch {
+        throw new Error('No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.')
+    }
 
     if (respuesta.status === 204) return null
 
